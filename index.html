@@ -6,580 +6,127 @@
 <title>Claude Token Tracker</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;500&display=swap');
-
-  :root {
-    --bg: #0a0a0f;
-    --surface: #111118;
-    --surface2: #1a1a24;
-    --border: #2a2a3a;
-    --accent: #7c6aff;
-    --accent2: #ff6a9b;
-    --accent3: #6affb8;
-    --text: #e8e8f0;
-    --text-dim: #888899;
-    --danger: #ff4d6a;
-    --warn: #ffb84d;
-    --safe: #4dffaa;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Noto Sans JP', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* Background grid */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(124,106,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(124,106,255,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 40px 20px;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Header */
-  header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    margin-bottom: 40px;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-
-  .logo {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    color: var(--accent);
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-
-  h1 {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(22px, 4vw, 32px);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-
-  .subtitle {
-    font-size: 12px;
-    color: var(--text-dim);
-    margin-top: 6px;
-    font-weight: 300;
-  }
-
-  .last-updated {
-    text-align: right;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--text-dim);
-  }
-
-  .last-updated .time {
-    display: block;
-    font-size: 14px;
-    color: var(--accent3);
-    margin-top: 2px;
-  }
-
-  /* Update button */
-  .update-btn {
-    background: linear-gradient(135deg, var(--accent), #5a4adf);
-    border: none;
-    color: white;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    padding: 12px 24px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    justify-content: center;
-    margin-bottom: 32px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .update-btn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, #9a8aff, var(--accent));
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-
-  .update-btn:hover::before { opacity: 1; }
-  .update-btn:active { transform: scale(0.98); }
-
-  .update-btn span { position: relative; z-index: 1; }
-
-  .pulse {
-    width: 8px; height: 8px;
-    background: var(--accent3);
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-    position: relative;
-    z-index: 1;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.8); }
-  }
-
-  /* Cards grid */
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px;
-    position: relative;
-    overflow: hidden;
-    transition: border-color 0.2s;
-  }
-
-  .card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--accent), transparent);
-  }
-
-  .card:hover { border-color: var(--accent); }
-
-  .card-label {
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    font-family: 'JetBrains Mono', monospace;
-    margin-bottom: 8px;
-  }
-
-  .card-value {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(24px, 4vw, 36px);
-    font-weight: 700;
-    line-height: 1;
-    margin-bottom: 4px;
-  }
-
-  .card-sub {
-    font-size: 11px;
-    color: var(--text-dim);
-  }
-
-  .color-safe { color: var(--safe); }
-  .color-warn { color: var(--warn); }
-  .color-danger { color: var(--danger); }
-  .color-accent { color: var(--accent); }
-  .color-accent2 { color: var(--accent2); }
-
-  /* Main gauge */
-  .gauge-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px;
-    margin-bottom: 24px;
-  }
-
-  .section-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .section-title::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-
-  .gauge-bar-wrap {
-    margin-bottom: 8px;
-  }
-
-  .gauge-labels {
-    display: flex;
-    justify-content: space-between;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-bottom: 8px;
-  }
-
-  .gauge-bar {
-    height: 20px;
-    background: var(--surface2);
-    border-radius: 4px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    position: relative;
-  }
-
-  .gauge-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-  }
-
-  .gauge-fill::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-    animation: shimmer 2s infinite;
-  }
-
-  @keyframes shimmer {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-  }
-
-  .gauge-pct {
-    text-align: right;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--text-dim);
-    margin-top: 4px;
-  }
-
-  /* Timeline */
-  .timeline-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px;
-    margin-bottom: 24px;
-  }
-
-  .timeline {
-    position: relative;
-    padding-left: 20px;
-  }
-
-  .timeline::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 6px; bottom: 6px;
-    width: 1px;
-    background: linear-gradient(to bottom, var(--accent), transparent);
-  }
-
-  .timeline-item {
-    position: relative;
-    padding: 8px 0 8px 20px;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-
-  .timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -4px;
-    top: 14px;
-    width: 9px; height: 9px;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 2px solid var(--accent);
-  }
-
-  .timeline-item.now::before { background: var(--accent3); border-color: var(--accent3); }
-  .timeline-item.warn::before { border-color: var(--warn); }
-  .timeline-item.danger::before { border-color: var(--danger); }
-
-  .timeline-time {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-bottom: 2px;
-  }
-
-  .timeline-label {
-    font-weight: 500;
-  }
-
-  .timeline-detail {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-top: 2px;
-  }
-
-  /* History chart */
-  .chart-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px;
-    margin-bottom: 24px;
-  }
-
-  canvas {
-    width: 100% !important;
-    max-height: 160px;
-  }
-
-  /* Input modal */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    backdrop-filter: blur(4px);
-    z-index: 100;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .modal-overlay.show { display: flex; }
-
-  .modal {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 32px;
-    width: 100%;
-    max-width: 420px;
-    animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .modal h2 {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 16px;
-    margin-bottom: 6px;
-  }
-
-  .modal-sub {
-    font-size: 12px;
-    color: var(--text-dim);
-    margin-bottom: 24px;
-    line-height: 1.6;
-  }
-
-  .field {
-    margin-bottom: 16px;
-  }
-
-  .field label {
-    display: block;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    font-family: 'JetBrains Mono', monospace;
-    margin-bottom: 6px;
-  }
-
-  .field input {
-    width: 100%;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px 14px;
-    color: var(--text);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-
-  .field input:focus { border-color: var(--accent); }
-
-  .field-hint {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-top: 4px;
-  }
-
-  .modal-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 24px;
-  }
-
-  .btn-cancel {
-    flex: 1;
-    padding: 10px;
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-    border-radius: 6px;
-    cursor: pointer;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    transition: all 0.2s;
-  }
-
-  .btn-cancel:hover { border-color: var(--text-dim); color: var(--text); }
-
-  .btn-save {
-    flex: 2;
-    padding: 10px;
-    background: linear-gradient(135deg, var(--accent), #5a4adf);
-    border: none;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    font-weight: 600;
-    transition: all 0.2s;
-  }
-
-  .btn-save:hover { opacity: 0.9; }
-
-  /* Info hint */
-  .info-box {
-    background: rgba(124, 106, 255, 0.06);
-    border: 1px solid rgba(124, 106, 255, 0.2);
-    border-radius: 8px;
-    padding: 14px 16px;
-    font-size: 12px;
-    color: var(--text-dim);
-    line-height: 1.7;
-    margin-bottom: 24px;
-  }
-
-  .info-box strong { color: var(--accent); }
-
-  /* History table */
-  .history-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px;
-    margin-bottom: 24px;
-  }
-
-  .history-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-  }
-
-  .history-table th {
-    text-align: left;
-    padding: 8px 12px;
-    color: var(--text-dim);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .history-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid rgba(42,42,58,0.5);
-    vertical-align: middle;
-  }
-
-  .history-table tr:last-child td { border-bottom: none; }
-  .history-table tr:hover td { background: rgba(124,106,255,0.04); }
-
-  .del-btn {
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    cursor: pointer;
-    font-size: 14px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    transition: all 0.2s;
-    font-family: monospace;
-  }
-  .del-btn:hover { color: var(--danger); background: rgba(255,77,106,0.1); }
-
-  .empty-state {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--text-dim);
-    font-size: 13px;
-  }
-
-  /* footer */
-  footer {
-    text-align: center;
-    font-size: 11px;
-    color: var(--text-dim);
-    padding-top: 8px;
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  @media (max-width: 500px) {
-    .cards { grid-template-columns: 1fr 1fr; }
-    .modal { padding: 24px; }
-  }
+  :root{--bg:#0a0a0f;--surface:#111118;--surface2:#1a1a24;--border:#2a2a3a;--accent:#7c6aff;--accent2:#ff6a9b;--accent3:#6affb8;--text:#e8e8f0;--text-dim:#888899;--danger:#ff4d6a;--warn:#ffb84d;--safe:#4dffaa;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(124,106,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,106,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  .container{max-width:900px;margin:0 auto;padding:40px 20px;position:relative;z-index:1;}
+  header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:16px;}
+  .logo{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-bottom:6px;}
+  h1{font-family:'JetBrains Mono',monospace;font-size:clamp(22px,4vw,32px);font-weight:700;line-height:1.1;letter-spacing:-.02em;}
+  .subtitle{font-size:12px;color:var(--text-dim);margin-top:6px;font-weight:300;}
+  .last-updated{text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);}
+  .last-updated .time{display:block;font-size:14px;color:var(--accent3);margin-top:2px;}
+  .howto-box{background:rgba(124,106,255,.06);border:1px solid rgba(124,106,255,.2);border-radius:10px;padding:16px 20px;font-size:12px;color:var(--text-dim);line-height:1.8;margin-bottom:24px;}
+  .howto-box strong{color:var(--accent);font-weight:600;}
+  .howto-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .howto-step{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;display:flex;align-items:center;gap:6px;}
+  .howto-step .num{background:var(--accent);color:white;border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .update-btn{background:linear-gradient(135deg,var(--accent),#5a4adf);border:none;color:white;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;letter-spacing:.08em;padding:14px 24px;border-radius:8px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;width:100%;justify-content:center;margin-bottom:28px;position:relative;overflow:hidden;}
+  .update-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#9a8aff,var(--accent));opacity:0;transition:opacity .2s;}
+  .update-btn:hover::before{opacity:1;}
+  .update-btn:active{transform:scale(.99);}
+  .update-btn span{position:relative;z-index:1;}
+  .pulse{width:8px;height:8px;background:var(--accent3);border-radius:50%;animation:pulse 2s infinite;position:relative;z-index:1;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;position:relative;overflow:hidden;transition:border-color .2s;}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);}
+  .card:hover{border-color:var(--accent);}
+  .card-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim);font-family:'JetBrains Mono',monospace;margin-bottom:8px;}
+  .card-value{font-family:'JetBrains Mono',monospace;font-size:clamp(26px,4vw,38px);font-weight:700;line-height:1;margin-bottom:4px;}
+  .card-sub{font-size:11px;color:var(--text-dim);}
+  .color-safe{color:var(--safe);}.color-warn{color:var(--warn);}.color-danger{color:var(--danger);}.color-accent{color:var(--accent);}.color-accent2{color:var(--accent2);}.color-accent3{color:var(--accent3);}
+  .section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:20px;}
+  .section-title{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+  .gauge-labels{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);margin-bottom:8px;}
+  .gauge-bar{height:22px;background:var(--surface2);border-radius:5px;overflow:hidden;border:1px solid var(--border);}
+  .gauge-fill{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.4,0,.2,1);position:relative;}
+  .gauge-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:shimmer 2.5s infinite;}
+  @keyframes shimmer{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+  .gauge-pct{text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);margin-top:6px;}
+  .weekly-row{display:flex;align-items:center;gap:12px;margin-top:14px;}
+  .weekly-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);white-space:nowrap;width:80px;flex-shrink:0;}
+  .weekly-bar{flex:1;height:10px;background:var(--surface2);border-radius:3px;overflow:hidden;border:1px solid var(--border);}
+  .weekly-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s;}
+  .weekly-pct{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);width:52px;text-align:right;flex-shrink:0;}
+  .reset-display{display:flex;align-items:center;gap:12px;margin-top:4px;}
+  .reset-clock{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;color:var(--accent3);letter-spacing:.05em;line-height:1;}
+  .reset-sub{font-size:12px;color:var(--text-dim);line-height:1.6;}
+  .reset-progress{margin-top:14px;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;border:1px solid var(--border);}
+  .reset-fill{height:100%;background:linear-gradient(90deg,var(--accent3),var(--accent));border-radius:2px;transition:width 1s;}
+  .timeline{position:relative;padding-left:22px;}
+  .timeline::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:linear-gradient(to bottom,var(--accent),transparent);}
+  .timeline-item{position:relative;padding:8px 0 8px 20px;font-size:13px;line-height:1.5;}
+  .timeline-item::before{content:'';position:absolute;left:-5px;top:14px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);}
+  .timeline-item.now::before{background:var(--accent3);border-color:var(--accent3);}
+  .timeline-item.warn::before{border-color:var(--warn);}
+  .timeline-item.danger::before{border-color:var(--danger);}
+  .timeline-item.reset::before{border-color:var(--accent3);}
+  .timeline-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);margin-bottom:2px;}
+  .timeline-label{font-weight:500;}
+  .timeline-detail{font-size:11px;color:var(--text-dim);margin-top:2px;}
+  canvas{width:100%!important;max-height:160px;}
+  .history-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12px;}
+  .history-table th{text-align:left;padding:8px 12px;color:var(--text-dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .history-table td{padding:10px 12px;border-bottom:1px solid rgba(42,42,58,.5);vertical-align:middle;}
+  .history-table tr:last-child td{border-bottom:none;}
+  .history-table tr:hover td{background:rgba(124,106,255,.04);}
+  .del-btn{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:4px;transition:all .2s;font-family:monospace;}
+  .del-btn:hover{color:var(--danger);background:rgba(255,77,106,.1);}
+  .empty-state{text-align:center;padding:36px 20px;color:var(--text-dim);font-size:13px;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px;width:100%;max-width:460px;animation:slideUp .25s cubic-bezier(.4,0,.2,1);}
+  @keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+  .modal h2{font-family:'JetBrains Mono',monospace;font-size:16px;margin-bottom:4px;}
+  .modal-sub{font-size:12px;color:var(--text-dim);margin-bottom:20px;line-height:1.7;}
+  .ref-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:20px;}
+  .ref-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+  .ref-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(42,42,58,.5);}
+  .ref-row:last-child{border-bottom:none;}
+  .ref-row .key{color:var(--text-dim);font-size:11px;}
+  .ref-row .val{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text);font-weight:600;}
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);font-family:'JetBrains Mono',monospace;margin-bottom:6px;}
+  .input-row{display:flex;align-items:center;gap:10px;}
+  .field input[type=number]{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;outline:none;transition:border-color .2s;}
+  .field input:focus{border-color:var(--accent);}
+  .unit-label{font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--text-dim);white-space:nowrap;}
+  .time-inputs{display:flex;align-items:center;gap:8px;}
+  .time-inputs input{width:80px!important;text-align:center;}
+  .time-sep{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text-dim);}
+  .field-hint{font-size:11px;color:var(--text-dim);margin-top:5px;}
+  .modal-actions{display:flex;gap:10px;margin-top:24px;}
+  .btn-cancel{flex:1;padding:11px;background:transparent;border:1px solid var(--border);color:var(--text-dim);border-radius:6px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;transition:all .2s;}
+  .btn-cancel:hover{border-color:var(--text-dim);color:var(--text);}
+  .btn-save{flex:2;padding:11px;background:linear-gradient(135deg,var(--accent),#5a4adf);border:none;color:white;border-radius:6px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;transition:all .2s;}
+  .btn-save:hover{opacity:.9;}
+  footer{text-align:center;font-size:11px;color:var(--text-dim);padding-top:8px;font-family:'JetBrains Mono',monospace;}
+  @media(max-width:500px){.cards{grid-template-columns:1fr 1fr;}.modal{padding:22px;}}
 </style>
 </head>
 <body>
-
 <div class="container">
   <header>
     <div>
       <div class="logo">◈ Claude Token Tracker</div>
       <h1>Usage Monitor</h1>
-      <div class="subtitle">Claude.ai Pro · 5時間ウィンドウ制</div>
+      <div class="subtitle">Claude.ai Pro · Settings › Usage から入力</div>
     </div>
-    <div class="last-updated">
-      最終更新
-      <span class="time" id="lastUpdatedTime">—</span>
-    </div>
+    <div class="last-updated">最終更新<span class="time" id="lastUpdatedTime">—</span></div>
   </header>
 
-  <div class="info-box">
-    <strong>使い方：</strong> Claude.ai の画面で確認できる使用トークン数を入力してください。
-    記録は <strong>ブラウザのローカルストレージ</strong> に保存されます（このブラウザ・このデバイスのみ）。
-    GitHub Pages で公開すれば URLを共有することも可能ですが、データは各デバイスごとに保存されます。
+  <div class="howto-box">
+    <strong>確認場所：</strong> Claude.ai → 左下アカウント名 → 設定 → 使用量（Usage）
+    <div class="howto-steps">
+      <div class="howto-step"><div class="num">1</div>claude.ai を開く</div>
+      <div class="howto-step"><div class="num">2</div>左下 → 設定</div>
+      <div class="howto-step"><div class="num">3</div>使用量（Usage）を選択</div>
+      <div class="howto-step"><div class="num">4</div>% と残り時間を確認</div>
+      <div class="howto-step"><div class="num">5</div>↓ 下のボタンから入力</div>
+    </div>
   </div>
 
   <button class="update-btn" onclick="openModal()">
@@ -587,47 +134,54 @@
     <span>⟳ 現在の状況を更新する</span>
   </button>
 
-  <!-- Stats cards -->
   <div class="cards">
     <div class="card">
-      <div class="card-label">使用済み</div>
-      <div class="card-value color-accent" id="usedTokens">—</div>
-      <div class="card-sub">tokens</div>
+      <div class="card-label">現在の使用率</div>
+      <div class="card-value color-accent" id="cardSessionPct">—</div>
+      <div class="card-sub">Current session</div>
     </div>
     <div class="card">
-      <div class="card-label">残り</div>
-      <div class="card-value color-safe" id="remainTokens">—</div>
-      <div class="card-sub">tokens</div>
-    </div>
-    <div class="card">
-      <div class="card-label">使用率</div>
-      <div class="card-value" id="usagePct">—</div>
-      <div class="card-sub">of limit</div>
+      <div class="card-label">残り時間（推定）</div>
+      <div class="card-value color-accent3" id="cardResetIn">—</div>
+      <div class="card-sub">until reset</div>
     </div>
     <div class="card">
       <div class="card-label">消費速度</div>
-      <div class="card-value color-accent2" id="burnRate">—</div>
-      <div class="card-sub">tokens/hour</div>
+      <div class="card-value color-accent2" id="cardBurnRate">—</div>
+      <div class="card-sub">%/hour</div>
+    </div>
+    <div class="card">
+      <div class="card-label">上限到達予測</div>
+      <div class="card-value" id="cardExhaust" style="font-size:22px">—</div>
+      <div class="card-sub">このペースが続くと</div>
     </div>
   </div>
 
-  <!-- Usage bar -->
-  <div class="gauge-section">
-    <div class="section-title">使用状況ゲージ</div>
-    <div class="gauge-bar-wrap">
-      <div class="gauge-labels">
-        <span>0</span>
-        <span id="gaugeLimit">上限未設定</span>
+  <div class="section">
+    <div class="section-title">Current Session 使用状況</div>
+    <div class="gauge-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+    <div class="gauge-bar"><div class="gauge-fill" id="sessionGaugeFill" style="width:0%"></div></div>
+    <div class="gauge-pct" id="sessionGaugePct">—</div>
+    <div style="margin-top:22px">
+      <div class="section-title" style="margin-bottom:10px">Weekly Limits</div>
+      <div class="weekly-row">
+        <div class="weekly-label">All models</div>
+        <div class="weekly-bar"><div class="weekly-fill" id="weeklyFill" style="width:0%"></div></div>
+        <div class="weekly-pct" id="weeklyPct">—</div>
       </div>
-      <div class="gauge-bar">
-        <div class="gauge-fill" id="gaugeFill" style="width:0%; background: linear-gradient(90deg, var(--accent), var(--accent2))"></div>
-      </div>
-      <div class="gauge-pct" id="gaugePct">—%</div>
     </div>
   </div>
 
-  <!-- Timeline prediction -->
-  <div class="timeline-section">
+  <div class="section">
+    <div class="section-title">リセットまでの時間</div>
+    <div class="reset-display">
+      <div class="reset-clock" id="resetCountdown">—</div>
+      <div class="reset-sub" id="resetSubtext">記録を更新してください</div>
+    </div>
+    <div class="reset-progress"><div class="reset-fill" id="resetFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="section">
     <div class="section-title">予測タイムライン</div>
     <div class="timeline" id="timeline">
       <div class="timeline-item">
@@ -637,45 +191,54 @@
     </div>
   </div>
 
-  <!-- Chart -->
-  <div class="chart-section">
-    <div class="section-title">使用量トレンド</div>
+  <div class="section">
+    <div class="section-title">使用率トレンド</div>
     <canvas id="chart" height="140"></canvas>
   </div>
 
-  <!-- History -->
-  <div class="history-section">
+  <div class="section">
     <div class="section-title">記録履歴</div>
-    <div id="historyWrap">
-      <div class="empty-state">まだ記録がありません。「現在の状況を更新する」から入力してください。</div>
-    </div>
+    <div id="historyWrap"><div class="empty-state">まだ記録がありません</div></div>
   </div>
 
   <footer>claude-token-tracker · data stored locally · no server · no api calls</footer>
 </div>
 
-<!-- Modal -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <h2>📊 使用状況を入力</h2>
-    <p class="modal-sub">
-      Claude.ai のサイドバーまたは設定画面で確認できる<br>
-      現在のトークン使用量を入力してください。
-    </p>
-    <div class="field">
-      <label>使用済みトークン数</label>
-      <input type="number" id="inputUsed" placeholder="例: 45000" min="0">
-      <div class="field-hint">Claude.ai に表示されている数値をそのまま入力</div>
+    <p class="modal-sub">Claude.ai の Settings › Usage に表示されている数値をそのまま入力してください。</p>
+    <div class="ref-box">
+      <div class="ref-title">入力内容のプレビュー</div>
+      <div class="ref-row"><span class="key">Current session</span><span class="val" id="refSessionVal">—</span></div>
+      <div class="ref-row"><span class="key">Resets in</span><span class="val" id="refResetVal">—</span></div>
+      <div class="ref-row"><span class="key">Weekly / All models</span><span class="val" id="refWeeklyVal">—</span></div>
     </div>
     <div class="field">
-      <label>上限トークン数（Pro = 約 88,000〜）</label>
-      <input type="number" id="inputLimit" placeholder="例: 88000" min="1000">
-      <div class="field-hint">プランによって異なります。不明な場合は 88000 を目安に</div>
+      <label>Current session の使用率</label>
+      <div class="input-row">
+        <input type="number" id="inputSessionPct" placeholder="51" min="0" max="100" oninput="updateRef()">
+        <span class="unit-label">%</span>
+      </div>
+      <div class="field-hint">例: "51% used" と表示されていたら 51 と入力</div>
     </div>
     <div class="field">
-      <label>ウィンドウ開始時刻（任意）</label>
-      <input type="datetime-local" id="inputWindowStart">
-      <div class="field-hint">現在の5時間ウィンドウが始まった時刻（わかれば）</div>
+      <label>Resets in（リセットまでの残り時間）</label>
+      <div class="time-inputs">
+        <input type="number" id="inputResetHr" placeholder="3" min="0" max="5" oninput="updateRef()">
+        <span class="time-sep">時間</span>
+        <input type="number" id="inputResetMin" placeholder="44" min="0" max="59" oninput="updateRef()">
+        <span class="time-sep">分</span>
+      </div>
+      <div class="field-hint">例: "Resets in 3 hr 44 min" → 3時間 44分</div>
+    </div>
+    <div class="field">
+      <label>Weekly limits / All models（任意）</label>
+      <div class="input-row">
+        <input type="number" id="inputWeeklyPct" placeholder="4" min="0" max="100" oninput="updateRef()">
+        <span class="unit-label">%</span>
+      </div>
+      <div class="field-hint">Weekly limits の All models の数値（省略可）</div>
     </div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
@@ -685,349 +248,130 @@
 </div>
 
 <script>
-// ── Storage ──────────────────────────────────────────────
-const STORAGE_KEY = 'claude_tracker_v1';
-const WINDOW_HOURS = 5;
-const WARN_THRESHOLD = 0.7;
-const DANGER_THRESHOLD = 0.9;
-
-function load() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { entries: [], limit: 88000 }; }
-  catch { return { entries: [], limit: 88000 }; }
-}
-
-function save(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
-// ── Modal ─────────────────────────────────────────────────
-function openModal() {
-  const data = load();
-  document.getElementById('inputLimit').value = data.limit || 88000;
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  document.getElementById('inputWindowStart').value = '';
-  document.getElementById('inputUsed').value = '';
+const STORAGE_KEY='claude_tracker_v2';
+const WINDOW_MINS=300;
+function load(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{entries:[]};}catch{return{entries:[]};}}
+function save(d){localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}
+function openModal(){
+  ['inputSessionPct','inputResetHr','inputResetMin','inputWeeklyPct'].forEach(id=>{document.getElementById(id).value='';});
+  updateRef();
   document.getElementById('modalOverlay').classList.add('show');
-  document.getElementById('inputUsed').focus();
+  document.getElementById('inputSessionPct').focus();
 }
-
-function closeModal() {
-  document.getElementById('modalOverlay').classList.remove('show');
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+function updateRef(){
+  const sp=document.getElementById('inputSessionPct').value;
+  const rh=document.getElementById('inputResetHr').value;
+  const rm=document.getElementById('inputResetMin').value;
+  const wp=document.getElementById('inputWeeklyPct').value;
+  document.getElementById('refSessionVal').textContent=sp!==''?sp+'% used':'—';
+  document.getElementById('refResetVal').textContent=(rh!==''||rm!=='')?`${rh||0} hr ${rm||0} min`:'—';
+  document.getElementById('refWeeklyVal').textContent=wp!==''?wp+'% used':'（未入力）';
 }
-
-document.getElementById('modalOverlay').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeModal();
-});
-
-// ── Save ──────────────────────────────────────────────────
-function saveData() {
-  const used = parseInt(document.getElementById('inputUsed').value);
-  const limit = parseInt(document.getElementById('inputLimit').value);
-  const winStart = document.getElementById('inputWindowStart').value;
-
-  if (isNaN(used) || used < 0) { alert('使用済みトークン数を入力してください'); return; }
-  if (isNaN(limit) || limit <= 0) { alert('上限トークン数を入力してください'); return; }
-
-  const data = load();
-  data.limit = limit;
-  data.entries = data.entries || [];
-  data.entries.push({
-    timestamp: Date.now(),
-    used,
-    limit,
-    windowStart: winStart ? new Date(winStart).getTime() : null
+function saveData(){
+  const sessionPct=parseFloat(document.getElementById('inputSessionPct').value);
+  const resetHr=parseInt(document.getElementById('inputResetHr').value)||0;
+  const resetMin=parseInt(document.getElementById('inputResetMin').value)||0;
+  const weeklyPct=parseFloat(document.getElementById('inputWeeklyPct').value);
+  if(isNaN(sessionPct)||sessionPct<0||sessionPct>100){alert('Current session の使用率（0〜100）を入力してください');return;}
+  const resetRemainMins=resetHr*60+resetMin;
+  const now=Date.now();
+  const resetAt=now+resetRemainMins*60*1000;
+  const data=load();
+  data.entries=data.entries||[];
+  data.entries.push({timestamp:now,sessionPct,resetRemainMins,resetAt,weeklyPct:isNaN(weeklyPct)?null:weeklyPct});
+  if(data.entries.length>50)data.entries=data.entries.slice(-50);
+  save(data);closeModal();render();
+}
+function fmtTime(ms){if(!ms)return'—';return new Date(ms).toLocaleString('ja-JP',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+function fmtHM(mins){if(mins===null||isNaN(mins)||mins<0)return'0m';const h=Math.floor(mins/60);const m=Math.round(mins%60);return h>0?`${h}h ${m}m`:`${m}m`;}
+function getColorVal(pct){if(pct>=90)return'#ff4d6a';if(pct>=70)return'#ffb84d';return'#4dffaa';}
+function getColorVar(pct){if(pct>=90)return'color-danger';if(pct>=70)return'color-warn';return'color-safe';}
+function render(){
+  const data=load();const entries=data.entries||[];
+  if(entries.length===0){
+    ['cardSessionPct','cardResetIn','cardBurnRate','cardExhaust','lastUpdatedTime','sessionGaugePct','weeklyPct','resetCountdown'].forEach(id=>{document.getElementById(id).textContent='—';});
+    document.getElementById('sessionGaugeFill').style.width='0%';
+    document.getElementById('weeklyFill').style.width='0%';
+    document.getElementById('resetFill').style.width='0%';
+    document.getElementById('resetSubtext').textContent='記録を更新してください';
+    renderTimeline(null);renderChart(entries);renderHistory(entries);return;
+  }
+  const latest=entries[entries.length-1];const sp=latest.sessionPct;const now=Date.now();
+  const minsLeft=Math.max(0,(latest.resetAt-now)/60000);
+  const spEl=document.getElementById('cardSessionPct');spEl.textContent=sp.toFixed(1)+'%';spEl.className='card-value '+getColorVar(sp);
+  document.getElementById('cardResetIn').textContent=fmtHM(minsLeft);
+  let burnRate=null;
+  if(entries.length>=2){const prev=entries[entries.length-2];const dtHr=(latest.timestamp-prev.timestamp)/3600000;if(dtHr>0.005)burnRate=(latest.sessionPct-prev.sessionPct)/dtHr;}
+  document.getElementById('cardBurnRate').textContent=burnRate!==null?burnRate.toFixed(1):'—';
+  let exhaustAt=null;
+  if(burnRate&&burnRate>0)exhaustAt=latest.timestamp+((100-sp)/burnRate)*3600000;
+  const exhaustEl=document.getElementById('cardExhaust');
+  if(exhaustAt){exhaustEl.textContent=new Date(exhaustAt).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});exhaustEl.className='card-value '+(exhaustAt<latest.resetAt?'color-danger':'color-safe');}
+  else{exhaustEl.textContent='—';exhaustEl.className='card-value';}
+  document.getElementById('lastUpdatedTime').textContent=fmtTime(latest.timestamp);
+  const fill=document.getElementById('sessionGaugeFill');fill.style.width=Math.min(sp,100)+'%';fill.style.background=`linear-gradient(90deg,var(--accent),${getColorVal(sp)})`;
+  document.getElementById('sessionGaugePct').textContent=sp.toFixed(1)+'% used';
+  const wp=latest.weeklyPct;
+  document.getElementById('weeklyFill').style.width=wp!==null?Math.min(wp,100)+'%':'0%';
+  document.getElementById('weeklyPct').textContent=wp!==null?wp.toFixed(0)+'%':'—';
+  const usedMins=WINDOW_MINS-latest.resetRemainMins;
+  const elapsedPct=Math.min(100,Math.max(0,(usedMins/WINDOW_MINS)*100));
+  document.getElementById('resetCountdown').textContent=fmtHM(minsLeft);
+  document.getElementById('resetSubtext').textContent=`リセット予定: ${fmtTime(latest.resetAt)}`;
+  document.getElementById('resetFill').style.width=Math.max(0,100-elapsedPct)+'%';
+  renderTimeline({latest,burnRate,exhaustAt});renderChart(entries);renderHistory(entries);
+}
+function renderTimeline(args){
+  const el=document.getElementById('timeline');
+  if(!args||!args.latest){el.innerHTML='<div class="timeline-item"><div class="timeline-time">—</div><div class="timeline-label" style="color:var(--text-dim)">データを入力してください</div></div>';return;}
+  const{latest,burnRate,exhaustAt}=args;let html='';
+  html+=`<div class="timeline-item now"><div class="timeline-time">${fmtTime(latest.timestamp)}</div><div class="timeline-label">📍 最終更新 — ${latest.sessionPct.toFixed(1)}% 使用中</div></div>`;
+  if(burnRate!==null&&burnRate>0){
+    if(latest.sessionPct<70){const warnAt=latest.timestamp+((70-latest.sessionPct)/burnRate)*3600000;html+=`<div class="timeline-item warn"><div class="timeline-time">${fmtTime(warnAt)}</div><div class="timeline-label" style="color:var(--warn)">⚠ 70% 到達予測</div><div class="timeline-detail">このペースで消費した場合</div></div>`;}
+    if(latest.sessionPct<90){const dangerAt=latest.timestamp+((90-latest.sessionPct)/burnRate)*3600000;html+=`<div class="timeline-item danger"><div class="timeline-time">${fmtTime(dangerAt)}</div><div class="timeline-label" style="color:var(--danger)">🔴 90% 到達予測</div><div class="timeline-detail">まもなく制限に達する見込み</div></div>`;}
+    if(exhaustAt){html+=`<div class="timeline-item danger"><div class="timeline-time">${fmtTime(exhaustAt)}</div><div class="timeline-label" style="color:var(--danger)">🚫 100%（上限）到達予測</div><div class="timeline-detail">${exhaustAt<latest.resetAt?'⚡ リセット前に上限到達の可能性あり':'✅ リセット後なので問題なし'}</div></div>`;}
+  } else {html+=`<div class="timeline-item"><div class="timeline-time">—</div><div class="timeline-label" style="color:var(--text-dim)">消費速度を計算中（2回以上の記録が必要）</div></div>`;}
+  if(latest.resetAt){html+=`<div class="timeline-item reset"><div class="timeline-time">${fmtTime(latest.resetAt)}</div><div class="timeline-label" style="color:var(--accent3)">🔄 5時間ウィンドウ リセット</div><div class="timeline-detail">トークン使用量がリセットされます</div></div>`;}
+  el.innerHTML=html;
+}
+function renderChart(entries){
+  const canvas=document.getElementById('chart');const ctx=canvas.getContext('2d');
+  const W=canvas.offsetWidth||800;const H=140;canvas.width=W;canvas.height=H;ctx.clearRect(0,0,W,H);
+  if(entries.length<2){ctx.fillStyle='#555566';ctx.font='12px JetBrains Mono';ctx.textAlign='center';ctx.fillText('2つ以上のデータポイントが必要です',W/2,H/2);return;}
+  const pad={t:16,b:28,l:8,r:32};const iW=W-pad.l-pad.r;const iH=H-pad.t-pad.b;
+  const times=entries.map(e=>e.timestamp);const minT=Math.min(...times);const maxT=Math.max(...times);
+  const tx=t=>pad.l+(maxT===minT?iW/2:((t-minT)/(maxT-minT))*iW);
+  const ty=v=>pad.t+iH-(v/100)*iH;
+  [25,50,70,90,100].forEach(pct=>{
+    const y=ty(pct);ctx.beginPath();
+    ctx.strokeStyle=pct===100?'rgba(255,77,106,.25)':pct>=70?'rgba(255,184,77,.15)':'rgba(42,42,58,.7)';
+    ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=pct>=90?'rgba(255,77,106,.7)':pct>=70?'rgba(255,184,77,.7)':'#444455';
+    ctx.font='9px JetBrains Mono';ctx.textAlign='left';ctx.fillText(pct+'%',W-pad.r+4,y+3);
   });
-  // keep last 50
-  if (data.entries.length > 50) data.entries = data.entries.slice(-50);
-  save(data);
-  closeModal();
-  render();
+  const grad=ctx.createLinearGradient(0,pad.t,0,H-pad.b);grad.addColorStop(0,'rgba(124,106,255,.35)');grad.addColorStop(1,'rgba(124,106,255,0)');
+  ctx.beginPath();ctx.moveTo(tx(times[0]),ty(0));entries.forEach(e=>ctx.lineTo(tx(e.timestamp),ty(e.sessionPct)));ctx.lineTo(tx(times[times.length-1]),ty(0));ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();entries.forEach((e,i)=>i===0?ctx.moveTo(tx(e.timestamp),ty(e.sessionPct)):ctx.lineTo(tx(e.timestamp),ty(e.sessionPct)));ctx.strokeStyle='#7c6aff';ctx.lineWidth=2;ctx.stroke();
+  entries.forEach(e=>{const x=tx(e.timestamp);const y=ty(e.sessionPct);ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=getColorVal(e.sessionPct);ctx.fill();ctx.strokeStyle='#0a0a0f';ctx.lineWidth=2;ctx.stroke();});
+  ctx.fillStyle='#555566';ctx.font='9px JetBrains Mono';ctx.textAlign='left';ctx.fillText(new Date(minT).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),pad.l,H-6);
+  if(entries.length>1){ctx.textAlign='right';ctx.fillText(new Date(maxT).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),W-pad.r,H-6);}
 }
-
-// ── Render ────────────────────────────────────────────────
-function fmt(n) {
-  if (n === null || isNaN(n)) return '—';
-  if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
-  return String(n);
-}
-
-function fmtFull(n) {
-  return n?.toLocaleString('ja-JP') ?? '—';
-}
-
-function fmtTime(ms) {
-  if (!ms) return '—';
-  return new Date(ms).toLocaleString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
-
-function getStatusColor(pct) {
-  if (pct >= DANGER_THRESHOLD) return 'var(--danger)';
-  if (pct >= WARN_THRESHOLD) return 'var(--warn)';
-  return 'var(--safe)';
-}
-
-function render() {
-  const data = load();
-  const entries = data.entries || [];
-  const limit = data.limit || 88000;
-
-  if (entries.length === 0) {
-    document.getElementById('usedTokens').textContent = '—';
-    document.getElementById('remainTokens').textContent = '—';
-    document.getElementById('usagePct').textContent = '—';
-    document.getElementById('burnRate').textContent = '—';
-    document.getElementById('lastUpdatedTime').textContent = '—';
-    document.getElementById('gaugeLimit').textContent = '上限未設定';
-    document.getElementById('gaugeFill').style.width = '0%';
-    document.getElementById('gaugePct').textContent = '—%';
-    renderTimeline(null, null, null, limit);
-    renderChart(entries);
-    renderHistory(entries);
-    return;
-  }
-
-  const latest = entries[entries.length - 1];
-  const used = latest.used;
-  const remain = limit - used;
-  const pct = used / limit;
-
-  // Cards
-  document.getElementById('usedTokens').textContent = fmt(used);
-  document.getElementById('remainTokens').textContent = fmt(remain);
-
-  const pctEl = document.getElementById('usagePct');
-  pctEl.textContent = (pct * 100).toFixed(1) + '%';
-  pctEl.className = 'card-value ' + (pct >= DANGER_THRESHOLD ? 'color-danger' : pct >= WARN_THRESHOLD ? 'color-warn' : 'color-safe');
-
-  // Burn rate
-  let burnRate = null;
-  if (entries.length >= 2) {
-    const prev = entries[entries.length - 2];
-    const dtHours = (latest.timestamp - prev.timestamp) / 3600000;
-    if (dtHours > 0.01) {
-      burnRate = Math.round((latest.used - prev.used) / dtHours);
-    }
-  }
-  document.getElementById('burnRate').textContent = burnRate !== null ? fmt(burnRate) : '—';
-
-  // Last updated
-  document.getElementById('lastUpdatedTime').textContent = fmtTime(latest.timestamp);
-
-  // Gauge
-  document.getElementById('gaugeLimit').textContent = fmtFull(limit) + ' tokens';
-  const fill = document.getElementById('gaugeFill');
-  fill.style.width = Math.min(pct * 100, 100) + '%';
-  fill.style.background = `linear-gradient(90deg, var(--accent), ${getStatusColor(pct)})`;
-  document.getElementById('gaugePct').textContent = (pct * 100).toFixed(1) + '%';
-
-  // Timeline
-  let exhaustAt = null;
-  let windowEnd = null;
-  if (latest.windowStart) windowEnd = latest.windowStart + WINDOW_HOURS * 3600000;
-  if (burnRate && burnRate > 0 && remain > 0) {
-    exhaustAt = latest.timestamp + (remain / burnRate) * 3600000;
-  }
-  renderTimeline(latest.timestamp, exhaustAt, windowEnd, limit);
-
-  renderChart(entries);
-  renderHistory(entries);
-}
-
-function renderTimeline(now, exhaustAt, windowEnd, limit) {
-  const el = document.getElementById('timeline');
-  if (!now) {
-    el.innerHTML = `<div class="timeline-item"><div class="timeline-time">—</div><div class="timeline-label" style="color:var(--text-dim)">データを入力してください</div></div>`;
-    return;
-  }
-
-  let html = '';
-
-  // Now
-  html += `<div class="timeline-item now">
-    <div class="timeline-time">${fmtTime(now)}</div>
-    <div class="timeline-label">📍 最終更新時点</div>
-  </div>`;
-
-  // 70% warn
-  const data = load();
-  const used = data.entries?.at(-1)?.used ?? 0;
-  const burnRate = (() => {
-    const es = data.entries || [];
-    if (es.length < 2) return null;
-    const a = es[es.length - 2], b = es[es.length - 1];
-    const dt = (b.timestamp - a.timestamp) / 3600000;
-    return dt > 0.01 ? (b.used - a.used) / dt : null;
-  })();
-
-  if (burnRate && burnRate > 0) {
-    const warn70 = limit * 0.7;
-    if (used < warn70) {
-      const warnAt = now + ((warn70 - used) / burnRate) * 3600000;
-      html += `<div class="timeline-item warn">
-        <div class="timeline-time">${fmtTime(warnAt)}</div>
-        <div class="timeline-label" style="color:var(--warn)">⚠ 70% 到達予測</div>
-        <div class="timeline-detail">使用量が 70% を超える見込み</div>
-      </div>`;
-    }
-
-    if (exhaustAt) {
-      const label = exhaustAt < Date.now() ? '（すでに上限超過の可能性）' : '上限到達予測';
-      html += `<div class="timeline-item danger">
-        <div class="timeline-time">${fmtTime(exhaustAt)}</div>
-        <div class="timeline-label" style="color:var(--danger)">🔴 ${label}</div>
-        <div class="timeline-detail">現在のペースで消費した場合の上限到達時刻</div>
-      </div>`;
-    }
-  } else {
-    html += `<div class="timeline-item">
-      <div class="timeline-time">—</div>
-      <div class="timeline-label" style="color:var(--text-dim)">消費速度を計算中（2回以上の記録が必要）</div>
-    </div>`;
-  }
-
-  if (windowEnd) {
-    html += `<div class="timeline-item">
-      <div class="timeline-time">${fmtTime(windowEnd)}</div>
-      <div class="timeline-label" style="color:var(--accent3)">🔄 ウィンドウリセット</div>
-      <div class="timeline-detail">5時間ウィンドウ終了・トークンリセット</div>
-    </div>`;
-  }
-
-  el.innerHTML = html;
-}
-
-function renderChart(entries) {
-  const canvas = document.getElementById('chart');
-  const ctx = canvas.getContext('2d');
-  const W = canvas.offsetWidth, H = 140;
-  canvas.width = W; canvas.height = H;
-
-  ctx.clearRect(0, 0, W, H);
-
-  if (entries.length < 2) {
-    ctx.fillStyle = '#555566';
-    ctx.font = '12px JetBrains Mono';
-    ctx.textAlign = 'center';
-    ctx.fillText('2つ以上のデータポイントが必要です', W / 2, H / 2);
-    return;
-  }
-
-  const data = load();
-  const limit = data.limit || 88000;
-  const pad = { t: 16, b: 28, l: 8, r: 8 };
-  const iW = W - pad.l - pad.r, iH = H - pad.t - pad.b;
-
-  const times = entries.map(e => e.timestamp);
-  const values = entries.map(e => e.used);
-  const minT = Math.min(...times), maxT = Math.max(...times);
-  const maxV = limit;
-
-  const tx = t => pad.l + (maxT === minT ? iW / 2 : ((t - minT) / (maxT - minT)) * iW);
-  const ty = v => pad.t + iH - (v / maxV) * iH;
-
-  // Grid lines at 25/50/75/100%
-  [0.25, 0.5, 0.75, 1.0].forEach(frac => {
-    const y = ty(maxV * frac);
-    ctx.beginPath();
-    ctx.strokeStyle = frac === 1 ? 'rgba(255,77,106,0.3)' : 'rgba(42,42,58,0.8)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-    ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#555566';
-    ctx.font = '9px JetBrains Mono';
-    ctx.textAlign = 'right';
-    ctx.fillText((frac * 100) + '%', W - pad.r, y - 3);
-  });
-
-  // Area fill
-  const grad = ctx.createLinearGradient(0, pad.t, 0, H - pad.b);
-  grad.addColorStop(0, 'rgba(124,106,255,0.4)');
-  grad.addColorStop(1, 'rgba(124,106,255,0.0)');
-
-  ctx.beginPath();
-  ctx.moveTo(tx(times[0]), ty(0));
-  entries.forEach(e => ctx.lineTo(tx(e.timestamp), ty(e.used)));
-  ctx.lineTo(tx(times[times.length - 1]), ty(0));
-  ctx.closePath();
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  // Line
-  ctx.beginPath();
-  entries.forEach((e, i) => i === 0 ? ctx.moveTo(tx(e.timestamp), ty(e.used)) : ctx.lineTo(tx(e.timestamp), ty(e.used)));
-  ctx.strokeStyle = '#7c6aff';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // Points
-  entries.forEach(e => {
-    const x = tx(e.timestamp), y = ty(e.used);
-    ctx.beginPath();
-    ctx.arc(x, y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#7c6aff';
-    ctx.fill();
-    ctx.strokeStyle = '#0a0a0f';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  });
-
-  // X axis labels (first & last)
-  ctx.fillStyle = '#555566';
-  ctx.font = '9px JetBrains Mono';
-  ctx.textAlign = 'left';
-  ctx.fillText(new Date(minT).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }), pad.l, H - 6);
-  if (entries.length > 1) {
-    ctx.textAlign = 'right';
-    ctx.fillText(new Date(maxT).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }), W - pad.r, H - 6);
-  }
-}
-
-function renderHistory(entries) {
-  const wrap = document.getElementById('historyWrap');
-  if (entries.length === 0) {
-    wrap.innerHTML = '<div class="empty-state">まだ記録がありません。「現在の状況を更新する」から入力してください。</div>';
-    return;
-  }
-
-  const data = load();
-  const limit = data.limit || 88000;
-
-  let rows = [...entries].reverse().map((e, revIdx) => {
-    const idx = entries.length - 1 - revIdx;
-    const pct = (e.used / limit * 100).toFixed(1);
-    const color = e.used / limit >= DANGER_THRESHOLD ? 'var(--danger)' : e.used / limit >= WARN_THRESHOLD ? 'var(--warn)' : 'var(--safe)';
-    return `<tr>
-      <td>${fmtTime(e.timestamp)}</td>
-      <td style="color:var(--accent);font-weight:600">${fmtFull(e.used)}</td>
-      <td>${fmtFull(limit - e.used)}</td>
-      <td style="color:${color}">${pct}%</td>
-      <td><button class="del-btn" onclick="deleteEntry(${idx})" title="削除">✕</button></td>
-    </tr>`;
+function renderHistory(entries){
+  const wrap=document.getElementById('historyWrap');
+  if(entries.length===0){wrap.innerHTML='<div class="empty-state">まだ記録がありません。「現在の状況を更新する」から入力してください。</div>';return;}
+  const rows=[...entries].reverse().map((e,ri)=>{
+    const idx=entries.length-1-ri;const color=getColorVal(e.sessionPct);
+    const weekly=e.weeklyPct!==null?e.weeklyPct.toFixed(0)+'%':'—';const remain=fmtHM(e.resetRemainMins);
+    return`<tr><td>${fmtTime(e.timestamp)}</td><td style="color:${color};font-weight:700">${e.sessionPct.toFixed(1)}%</td><td style="color:var(--accent3)">${remain}</td><td>${weekly}</td><td><button class="del-btn" onclick="deleteEntry(${idx})" title="削除">✕</button></td></tr>`;
   }).join('');
-
-  wrap.innerHTML = `<table class="history-table">
-    <thead><tr><th>日時</th><th>使用済み</th><th>残り</th><th>使用率</th><th></th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>`;
+  wrap.innerHTML=`<table class="history-table"><thead><tr><th>記録日時</th><th>セッション使用率</th><th>残り時間（記録時）</th><th>週間</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
-
-function deleteEntry(idx) {
-  if (!confirm('このエントリを削除しますか？')) return;
-  const data = load();
-  data.entries.splice(idx, 1);
-  save(data);
-  render();
-}
-
-// ── Init ──────────────────────────────────────────────────
+function deleteEntry(idx){if(!confirm('このエントリを削除しますか？'))return;const data=load();data.entries.splice(idx,1);save(data);render();}
+setInterval(()=>{const data=load();const entries=data.entries||[];if(!entries.length)return;const latest=entries[entries.length-1];if(!latest.resetAt)return;const minsLeft=Math.max(0,(latest.resetAt-Date.now())/60000);document.getElementById('resetCountdown').textContent=fmtHM(minsLeft);document.getElementById('cardResetIn').textContent=fmtHM(minsLeft);},30000);
 render();
-window.addEventListener('resize', () => {
-  const data = load();
-  renderChart(data.entries || []);
-});
+window.addEventListener('resize',()=>renderChart(load().entries||[]));
 </script>
 </body>
 </html>
